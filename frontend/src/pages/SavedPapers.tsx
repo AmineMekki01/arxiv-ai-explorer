@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Box, Typography, List, ListItem, ListItemText, IconButton, Button, Stack, Paper, Divider } from '@mui/material';
 import { Delete as DeleteIcon, OpenInNew as OpenIcon } from '@mui/icons-material';
-import { apiHelpers } from '../services/api';
+import { apiEndpoints } from '../services/api';
 
 interface BookmarkItem {
   id: string;
@@ -16,17 +16,18 @@ const SavedPapers: React.FC = () => {
 
   const load = async () => {
     setLoading(true);
-    const res = await apiHelpers.listBookmarks();
-    if (res.success) setItems(res.items || []);
+    const res = await apiEndpoints.listSavedPapers();
+    console.log("saved papers : ", res.data)
+    setItems(res.data || []);
     setLoading(false);
   };
 
   useEffect(() => { load(); }, []);
 
-  const remove = async (id?: string, arxiv_id?: string) => {
-    const res = await apiHelpers.removeBookmark({ id, arxiv_id });
-    if (res.success) {
-      setItems((prev) => prev.filter((b) => (id ? b.id !== id : b.arxiv_id !== arxiv_id)));
+  const remove = async (arxiv_id: string) => {
+    const res = await apiEndpoints.unsavePaper(arxiv_id);
+    if (res.status === 200) {
+      load();
     }
   };
 
